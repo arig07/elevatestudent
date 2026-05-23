@@ -11,7 +11,7 @@ export function computeUrgencyScore(assignment: AssignmentWithCourse): number {
   const denominator = Math.max(hoursUntilDue * 60, 60);
   const baseTimeUrgency = assignment.estimatedMinutes / denominator;
 
-  const grade = Number(assignment.course.currentGrade) ?? 85;
+  const grade = assignment.course.currentGrade ?? 85;
   const gradeWeight = 1 + (90 - grade) / 100;
 
   const pointsWeight = 1 + assignment.pointsPossible / 200;

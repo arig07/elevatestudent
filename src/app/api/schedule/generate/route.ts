@@ -61,7 +61,7 @@ export async function POST() {
     data: {
       userId: session.user.id,
       weekStart: monday,
-      blocks: parsed.blocks as any,
+      blocks: JSON.stringify(parsed.blocks),
     },
   });
 

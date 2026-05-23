@@ -4,12 +4,29 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import VitalsWidget from "@/components/dashboard/VitalsWidget";
 import WeekView from "@/components/schedule/WeekView";
+import type { ScheduleBlock } from "@/types";
+
+interface ParsedSchedule {
+  blocks: ScheduleBlock[];
+  weekSummary?: string;
+  capacityWarning?: string | null;
+}
+
+function parseSchedule(raw: { blocks: string } | null): ParsedSchedule | null {
+  if (!raw) return null;
+  try {
+    const blocks = JSON.parse(raw.blocks) as ScheduleBlock[];
+    return { blocks };
+  } catch {
+    return null;
+  }
+}
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/sign-in");
 
-  const [courses, assignments, schedule] = await Promise.all([
+  const [courses, assignments, rawSchedule] = await Promise.all([
     prisma.course.findMany({ where: { userId: session.user.id }, orderBy: { name: "asc" } }),
     prisma.assignment.findMany({
       where: { userId: session.user.id, completed: false },
@@ -21,6 +38,8 @@ export default async function DashboardPage() {
       orderBy: { generatedAt: "desc" },
     }),
   ]);
+
+  const schedule = parseSchedule(rawSchedule);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -52,10 +71,10 @@ export default async function DashboardPage() {
             </form>
           </div>
           <WeekView
-            schedule={schedule ? (schedule.blocks as any) : null}
-            assignments={assignments as any}
-            weekSummary={(schedule as any)?.weekSummary}
-            capacityWarning={(schedule as any)?.capacityWarning}
+            schedule={schedule?.blocks ?? null}
+            assignments={assignments}
+            weekSummary={schedule?.weekSummary}
+            capacityWarning={schedule?.capacityWarning}
           />
         </section>
       </main>
