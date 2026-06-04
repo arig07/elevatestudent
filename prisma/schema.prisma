@@ -3,42 +3,41 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id    String  @id @default(uuid())
-  email String  @unique
-  name  String?
-  image String?
+  id            String    @id @default(uuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
 
   peakProductivity String?
   stressBaseline   Int?
 
   createdAt DateTime @default(now())
 
+  accounts    Account[]
+  sessions    Session[]
   courses     Course[]
   assignments Assignment[]
   schedules   Schedule[]
-
-  // NextAuth fields
-  accounts Account[]
-  sessions Session[]
 }
 
 model Account {
-  id                String  @id @default(cuid())
+  id                String  @id @default(uuid())
   userId            String
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -47,7 +46,7 @@ model Account {
 }
 
 model Session {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid())
   sessionToken String   @unique
   userId       String
   expires      DateTime
@@ -64,10 +63,10 @@ model VerificationToken {
 }
 
 model Course {
-  id           String  @id @default(uuid())
+  id           String @id @default(uuid())
   userId       String
   name         String
-  currentGrade Decimal @db.Decimal(5, 2)
+  currentGrade Float
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -85,7 +84,7 @@ model Assignment {
   description      String?
   dueDate          DateTime
   estimatedMinutes Int
-  pointsPossible   Int      @default(100)
+  pointsPossible   Int     @default(100)
 
   urgencyScore    Float    @default(0)
   rescheduleCount Int      @default(0)
@@ -100,13 +99,11 @@ model Assignment {
 }
 
 model Schedule {
-  id        String   @id @default(uuid())
-  userId    String
-  weekStart DateTime
+  id          String   @id @default(uuid())
+  userId      String
+  weekStart   DateTime
   generatedAt DateTime @default(now())
-
-  // [{ dayOfWeek, assignmentId, minutesScheduled, reasoning }]
-  blocks Json
+  blocks      String   // stored as JSON string
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

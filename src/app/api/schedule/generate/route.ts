@@ -45,10 +45,14 @@ export async function POST() {
     return NextResponse.json({ error: "Unexpected response from Claude" }, { status: 500 });
   }
 
+  // Strip markdown code fences if Claude wrapped the JSON in ```json ... ```
+  const rawText = content.text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+
   let parsed: SchedulerResponse;
   try {
-    parsed = JSON.parse(content.text);
+    parsed = JSON.parse(rawText);
   } catch {
+    console.error("Claude raw response:", content.text);
     return NextResponse.json({ error: "Failed to parse Claude response" }, { status: 500 });
   }
 
@@ -61,7 +65,7 @@ export async function POST() {
     data: {
       userId: session.user.id,
       weekStart: monday,
-      blocks: parsed.blocks as any,
+      blocks: JSON.stringify(parsed.blocks),
     },
   });
 

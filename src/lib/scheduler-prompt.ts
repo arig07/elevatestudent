@@ -7,45 +7,45 @@ export function buildSchedulerPrompt(
   courses: Course[],
   assignments: AssignmentWithCourse[]
 ): string {
-  return `You are an elite academic strategist helping a high school student plan their week. Your goal is to generate a realistic, balanced weekly schedule that maximizes their grade outcomes while preventing burnout.
+  return `You are an elite academic strategist helping a high school student plan their week. Generate a realistic, balanced weekly schedule that maximizes grade outcomes while preventing burnout.
 
 STUDENT CONTEXT:
 - Name: ${user.name ?? "Student"}
 - Peak productivity time: ${user.peakProductivity ?? "Unknown"}
-- Self-reported stress baseline: ${user.stressBaseline ?? "Unknown"}/10
+- Stress baseline: ${user.stressBaseline ?? "Unknown"}/10
 
 CURRENT GRADES:
-${courses.map((c) => `- ${c.name}: ${Number(c.currentGrade)}%`).join("\n")}
+${courses.map((c) => `- ${c.name}: ${c.currentGrade}%`).join("\n")}
 
-UPCOMING ASSIGNMENTS (next 7 days):
+UPCOMING ASSIGNMENTS — use the exact ID field in your response:
 ${assignments
   .map(
     (a) =>
-      `- "${a.title}" (${a.course.name}) — due ${a.dueDate.toISOString()}, est. ${a.estimatedMinutes} min, ${a.pointsPossible} pts, urgency score: ${a.urgencyScore.toFixed(2)}`
+      `- ID: "${a.id}" | Title: "${a.title}" | Course: ${a.course.name} | Due: ${a.dueDate.toDateString()} | Est: ${a.estimatedMinutes} min | Points: ${a.pointsPossible} | Urgency: ${a.urgencyScore.toFixed(2)}`
   )
   .join("\n")}
 
-SCHEDULING PRINCIPLES:
-1. Prioritize assignments that protect borderline grades (anything under 85% gets extra attention).
-2. Spread work across days — never schedule more than 4 hours on a weekday, or more than 6 on weekends.
-3. Schedule subjects the student is weakest in during their peak productivity time.
-4. Never schedule an assignment AFTER its due date.
-5. Leave at least one half-day buffer before every major deadline.
-6. If total workload exceeds reasonable capacity (>20 hours in 7 days), flag this in capacityWarning and recommend the student drop or defer something.
+SCHEDULING RULES:
+1. Prioritize assignments protecting borderline grades (under 85%).
+2. Never exceed 4 hours on a weekday or 6 hours on a weekend.
+3. Schedule weakest subjects during peak productivity time.
+4. Never schedule work AFTER the due date.
+5. Leave a half-day buffer before every major deadline.
+6. If total workload > 20 hours, set capacityWarning explaining what to cut.
 
-OUTPUT FORMAT — respond ONLY with valid JSON matching this shape:
+IMPORTANT: The "assignmentId" in each block MUST be the exact UUID from the ID field above, not the title.
+
+Respond ONLY with valid JSON — no markdown, no code fences, just raw JSON:
 {
-  "weekSummary": "1-2 sentence overview of the week.",
+  "weekSummary": "1-2 sentence overview",
   "capacityWarning": null,
   "blocks": [
     {
       "dayOfWeek": "Monday",
-      "assignmentId": "uuid",
+      "assignmentId": "<exact-uuid-from-above>",
       "minutesScheduled": 90,
-      "reasoning": "One sentence explaining WHY this assignment goes on this day."
+      "reasoning": "One sentence explaining why this day."
     }
   ]
-}
-
-Be direct. No filler language. The student is smart and busy — get to the point.`;
+}`;
 }
