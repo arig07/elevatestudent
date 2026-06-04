@@ -4,9 +4,9 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import VitalsWidget from "@/components/dashboard/VitalsWidget";
 import GenerateButton from "@/components/dashboard/GenerateButton";
-import WeekView from "@/components/schedule/WeekView";
+import DashboardClient from "@/components/dashboard/DashboardClient";
 import TodayFocus from "@/components/dashboard/TodayFocus";
-import TutorPanel from "@/components/tutor/TutorPanel";
+import ClearDataButton from "@/components/dashboard/ClearDataButton";
 import type { ScheduleBlock } from "@/types";
 
 interface ParsedSchedule {
@@ -70,6 +70,7 @@ export default async function DashboardPage() {
             </div>
           </div>
           <nav className="hidden md:flex items-center gap-2">
+            <ClearDataButton />
             <a href="/grade-calculator" className="text-sm font-semibold text-gray-500 hover:text-purple-700 px-4 py-2 rounded-xl hover:bg-purple-50 transition-all">📊 Grade Calc</a>
             <a href="/courses/new" className="text-sm font-semibold text-gray-500 hover:text-purple-700 px-4 py-2 rounded-xl hover:bg-purple-50 transition-all">+ Course</a>
             <a href="/assignments/new" className="text-sm font-semibold text-white bg-purple-600 px-4 py-2 rounded-xl hover:bg-purple-700 transition-all shadow-md shadow-purple-200">+ Assignment</a>
@@ -96,13 +97,13 @@ export default async function DashboardPage() {
         {/* Stats row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: "📋", label: "Assignments", value: assignments.length, sub: "active", color: "bg-purple-50 border-purple-100" },
-            { icon: "⏱", label: "Scheduled", value: `${(totalWeekMinutes / 60).toFixed(1)}h`, sub: "this week", color: "bg-blue-50 border-blue-100" },
-            { icon: "⚠️", label: "At risk", value: atRiskCourses.length, sub: "below 80%", color: atRiskCourses.length > 0 ? "bg-red-50 border-red-100" : "bg-green-50 border-green-100" },
-            { icon: "🔥", label: "Due soon", value: dueSoon.length, sub: "within 48h", color: dueSoon.length > 0 ? "bg-orange-50 border-orange-100" : "bg-green-50 border-green-100" },
+            { icon: "📋", label: "Assignments", value: assignments.length, sub: "active", color: "bg-purple-50 border-purple-100", iconBg: "bg-purple-100" },
+            { icon: "⏱", label: "Scheduled", value: `${(totalWeekMinutes / 60).toFixed(1)}h`, sub: "this week", color: "bg-blue-50 border-blue-100", iconBg: "bg-blue-100" },
+            { icon: "⚠️", label: "At risk", value: atRiskCourses.length, sub: "below 80%", color: atRiskCourses.length > 0 ? "bg-red-50 border-red-100" : "bg-green-50 border-green-100", iconBg: atRiskCourses.length > 0 ? "bg-red-100" : "bg-green-100" },
+            { icon: "🔥", label: "Due soon", value: dueSoon.length, sub: "within 48h", color: dueSoon.length > 0 ? "bg-orange-50 border-orange-100" : "bg-green-50 border-green-100", iconBg: dueSoon.length > 0 ? "bg-orange-100" : "bg-green-100" },
           ].map((stat) => (
-            <div key={stat.label} className={`rounded-2xl border p-4 ${stat.color}`}>
-              <div className="text-2xl mb-1">{stat.icon}</div>
+            <div key={stat.label} className={`rounded-2xl border p-4 hover:shadow-md transition-shadow cursor-default ${stat.color}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-3 ${stat.iconBg}`}>{stat.icon}</div>
               <div className="text-2xl font-extrabold text-gray-900">{stat.value}</div>
               <div className="text-xs font-semibold text-gray-500 mt-0.5">{stat.label}</div>
               <div className="text-xs text-gray-400">{stat.sub}</div>
@@ -122,25 +123,14 @@ export default async function DashboardPage() {
         {/* Grade Vitals */}
         <VitalsWidget courses={courses} />
 
-        {/* Weekly Schedule */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-extrabold text-gray-900">Weekly Schedule</h2>
-              {schedule?.weekSummary && (
-                <p className="text-sm text-gray-500 mt-0.5">{schedule.weekSummary}</p>
-              )}
-            </div>
-          </div>
-          <WeekView
-            schedule={schedule?.blocks ?? null}
-            assignments={assignments as any}
-            capacityWarning={schedule?.capacityWarning}
-          />
-        </section>
+        {/* Weekly Schedule + Tutor (client-side state) */}
+        <DashboardClient
+          schedule={schedule?.blocks ?? null}
+          assignments={assignments as any}
+          capacityWarning={schedule?.capacityWarning}
+          weekSummary={schedule?.weekSummary}
+        />
       </main>
-
-      <TutorPanel assignments={assignments as any} />
     </div>
   );
 }

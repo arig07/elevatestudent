@@ -54,7 +54,7 @@ export default function VitalsWidget({ courses }: Props) {
               <p className="text-xs font-bold text-gray-700 truncate leading-tight">{course.name}</p>
 
               {grade < 80 && (
-                <div className={`text-xs font-bold px-2 py-1 rounded-lg text-center ${s.text} bg-white border ${s.text.replace("text-","border-")}`}>
+                <div className={`text-xs font-bold px-2 py-1 rounded-lg text-center ${s.text} bg-white border ${s.ring}`}>
                   {s.emoji} Needs attention
                 </div>
               )}

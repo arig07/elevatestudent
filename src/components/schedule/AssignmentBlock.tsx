@@ -12,6 +12,7 @@ interface Props {
   block: ScheduleBlock;
   assignment: Assignment;
   priority: number;
+  onOpenTutor?: (assignmentId: string) => void;
 }
 
 function getUrgency(dueDate: Date | string) {
@@ -24,7 +25,7 @@ function getUrgency(dueDate: Date | string) {
   return          { level: "later",    bg: "bg-gray-50",   border: "border-gray-200",   badge: "bg-gray-400 text-white",   dot: "bg-gray-300",   label: `${Math.ceil(days)}d left` };
 }
 
-export default function AssignmentBlock({ block, assignment, priority }: Props) {
+export default function AssignmentBlock({ block, assignment, priority, onOpenTutor }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [explanation, setExplanation] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -80,10 +81,21 @@ export default function AssignmentBlock({ block, assignment, priority }: Props) 
         <span className="text-xs text-gray-400">Due {dueDate}</span>
       </div>
 
-      {/* Why button */}
-      <button onClick={fetchExplanation} className="text-xs font-bold text-purple-600 hover:text-purple-800 hover:underline transition-colors">
-        {expanded ? "▲ Hide" : "▼ Why this day?"}
-      </button>
+      {/* Action buttons row */}
+      <div className="flex items-center justify-between gap-2">
+        <button onClick={fetchExplanation} className="text-xs font-bold text-purple-600 hover:text-purple-800 hover:underline transition-colors">
+          {expanded ? "▲ Hide" : "▼ Why this day?"}
+        </button>
+
+        {onOpenTutor && (
+          <button
+            onClick={() => onOpenTutor(assignment.id)}
+            className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-purple-600 text-white hover:bg-purple-700 transition-all shadow-sm hover:shadow-md hover:scale-105 active:scale-95"
+          >
+            🎓 Ask tutor
+          </button>
+        )}
+      </div>
 
       {expanded && (
         <div className="bg-white/80 rounded-xl p-2.5 text-xs text-gray-600 leading-relaxed border border-white">

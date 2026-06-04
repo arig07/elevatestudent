@@ -14,13 +14,14 @@ interface Props {
   schedule: ScheduleBlock[] | null;
   assignments: AssignmentSummary[];
   capacityWarning?: string | null;
+  onOpenTutor?: (assignmentId: string) => void;
 }
 
 function getTodayName() {
   return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()];
 }
 
-export default function WeekView({ schedule, assignments, capacityWarning }: Props) {
+export default function WeekView({ schedule, assignments, capacityWarning, onOpenTutor }: Props) {
   if (!schedule) {
     return (
       <div className="bg-white rounded-3xl border border-purple-100 p-12 text-center shadow-sm">
@@ -76,6 +77,7 @@ export default function WeekView({ schedule, assignments, capacityWarning }: Pro
               isToday={day === today}
               blocks={resolved.map((r) => r.block)}
               assignmentMap={Object.fromEntries(resolved.map((r) => [r.block.assignmentId, r.assignment]))}
+              onOpenTutor={onOpenTutor}
             />
           );
         })}

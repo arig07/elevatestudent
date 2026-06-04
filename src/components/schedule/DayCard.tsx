@@ -10,6 +10,7 @@ interface Props {
   day: string; isToday: boolean;
   blocks: ScheduleBlock[];
   assignmentMap: Record<string, AssignmentSummary>;
+  onOpenTutor?: (assignmentId: string) => void;
 }
 
 function getBusiestUrgency(blocks: ScheduleBlock[], map: Record<string, AssignmentSummary>) {
@@ -35,7 +36,7 @@ function getDayDate(day: string) {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-export default function DayCard({ day, isToday, blocks, assignmentMap }: Props) {
+export default function DayCard({ day, isToday, blocks, assignmentMap, onOpenTutor }: Props) {
   const totalMinutes = blocks.reduce((s, b) => s + b.minutesScheduled, 0);
   const totalHours = (totalMinutes / 60).toFixed(1);
   const isEmpty = blocks.length === 0;
@@ -96,6 +97,7 @@ export default function DayCard({ day, isToday, blocks, assignmentMap }: Props) 
                 block={block}
                 assignment={assignment}
                 priority={i + 1}
+                onOpenTutor={onOpenTutor}
               />
             );
           })}

@@ -1,49 +1,28 @@
 import { NextAuthOptions } from "next-auth";
-import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "./prisma";
 
 export const authOptions: NextAuthOptions = {
+  adapter: PrismaAdapter(prisma) as any,
   providers: [
-    CredentialsProvider({
-      name: "credentials",
-      credentials: {
-        name: { label: "Name", type: "text" },
-        email: { label: "Email", type: "email" },
-      },
-      async authorize(credentials) {
-        if (!credentials?.email) return null;
-
-        // Find or create user by email
-        let user = await prisma.user.findUnique({
-          where: { email: credentials.email },
-        });
-
-        if (!user) {
-          user = await prisma.user.create({
-            data: {
-              email: credentials.email,
-              name: credentials.name || credentials.email.split("@")[0],
-            },
-          });
-        } else if (credentials.name && !user.name) {
-          user = await prisma.user.update({
-            where: { id: user.id },
-            data: { name: credentials.name },
-          });
-        }
-
-        return { id: user.id, email: user.email, name: user.name };
-      },
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
   ],
   session: { strategy: "jwt" },
   callbacks: {
-    jwt({ token, user }) {
-      if (user) token.id = user.id;
+    async jwt({ token, user }) {
+      // On first sign-in, user object is present — store the DB id in the token
+      if (user) token.sub = user.id;
       return token;
     },
-    session({ session, token }) {
-      if (session.user) session.user.id = token.id as string;
+    async session({ session, token }) {
+      // Attach the DB user id to the session so server components can read it
+      if (session.user && token.sub) {
+        session.user.id = token.sub;
+      }
       return session;
     },
   },
@@ -58,6 +37,7 @@ declare module "next-auth" {
       id: string;
       name?: string | null;
       email?: string | null;
+      image?: string | null;
     };
   }
 }
